@@ -332,7 +332,7 @@ const mins=(s,k)=>months(s)>=144&&(k==='wash'||k==='sleep')?5:MINS[k]||0;
 const T=s=>new Date(Date.now()+(s?.off||0));
 function pass(s,min){if(!min)return;if(G.onPass&&G.onPass(s,min))return;s.off=(s.off||0)+min*6e4}
 function clock(s,d=T(s)){const p=period(d),key=new Date(d-5*36e5).toDateString()+p;if(s.tm?.key!==key)s.tm={key};
- const we=new Date(d-5*36e5).getDay()%6===0;return{p,name:PDN[p],mateIn:s.fam===2&&(s.care==='partner'||we||p!=='day'||s.pj==='none'||s.pj==='part')}}
+ const we=new Date(d-5*36e5).getDay()%6===0;return{p,name:PDN[p],mateIn:s.fam===2&&(s.care==='partner'||we||d.getHours()+d.getMinutes()/60<9||d.getHours()+d.getMinutes()/60>=17.5||s.pj==='none'||s.pj==='part')}}
 const dur=n=>n<60?`${n} 分鐘`:`${Math.round(n/6)/10} 小時`;
 // 晚上去睡：睡到孩子起床，最晚 7 點
 function morning(s){const d=T(s);let n=0;do{d.setTime(+d+6e4);n++}while(n<900&&!(d.getHours()>=5&&d.getHours()<12&&(G.blockAt(s,d).k!=='sleep'||d.getHours()>=7)));return{min:n,e:Math.round(Math.min(75,n/60*9)),t:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`}}

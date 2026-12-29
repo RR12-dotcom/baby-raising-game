@@ -8,7 +8,7 @@ function unlock(){
  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
   const c=ac.createDynamicsCompressor();c.connect(ac.destination);mb=ac.createGain();sb=ac.createGain();mb.connect(c);sb.connect(c);
   const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;nextT=ac.currentTime+.15;level();setInterval(tick,120)}
- if(ac.state==='suspended'&&!document.hidden)ac.resume().catch(()=>{});
+ if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{});
 }
 function level(){if(!ac)return;mb.gain.setTargetAtTime(set.music?set.vol*.55:0,ac.currentTime,.15);sb.gain.setTargetAtTime(set.vol,ac.currentTime,.05)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(set))}catch{}level();if(set.voice!=='talk')window.speechSynthesis?.cancel()}
@@ -75,7 +75,7 @@ function speak(text,m,mood){unlock();if(!ac||set.voice==='off')return;const me=+
  const u=new SpeechSynthesisUtterance(said);u.voice=v;u.lang=v.lang;u.pitch=m<36?2:m<72?1.85:m<144?1.6:m<180?1.25:1.05;u.rate=m<36?.85:m<72?.95:1.05;u.volume=Math.min(1,set.vol*1.3);
  let ok=false;u.onstart=()=>ok=true;u.onerror=e=>{if(!ok&&me===turn&&e.error!=='canceled'&&e.error!=='interrupted'){ok=true;babble(said,m)}};keepU=u;ss.speak(u);
  setTimeout(()=>{if(!ok&&me===turn){ok=true;ss.cancel();babble(said,m)}},2600)}
-document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+for(const e of['pointerdown','touchend','click'])document.addEventListener(e,unlock,true);document.addEventListener('keydown',unlock,true);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){ss?.cancel();ac.suspend()}else ac.resume().catch(()=>{})});
 globalThis.SND={set,save,sfx,speak,unlock,scene:(m,h)=>mode=h>=20||h<6?'night':m>=144?'teen':'day',info:()=>({state:ac?.state,beatN,voices:voices.length,mode})};
 }

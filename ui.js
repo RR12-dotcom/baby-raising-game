@@ -62,14 +62,14 @@ function form(){
 $('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,d=draft,top=$('form').scrollTop;
  if(D.k){mark();d.look[D.k]=+D.v}else if(D.call){d.call=D.call;d.mate=D.call==='媽媽'?'爸爸':'媽媽'}else if(D.dm)d.mate=D.dm;else if(D.fam)d.fam=+D.fam;else if(D.goal){d.goal=D.goal;d.age=D.goal==='free'?200:264}
  else if(D.go){d.step=+D.go;d.age=d.step===2?(d.goal==='free'?200:264):4;form();drawFace();$('form').scrollTop=0;return}
- else if(b.id==='born'){S=G.create({look:{...d.look},name:d.name.trim()||'小寶',call:d.call,fam:d.fam,goal:d.goal,mate:d.mate});draft=null;keep();tab='care';open();say('哇……（睜開眼睛看著你）',5000,'cry');SND.sfx('star');return}
+ else if(b.id==='born'){S=G.create({look:{...d.look},name:d.name.trim()||'小寶',call:d.call,fam:d.fam,goal:d.goal,mate:d.mate});draft=null;keep();tab='care';awake=Date.now()+9e4;open();say('哇……（睜開眼睛看著你）',5000,'cry');SND.sfx('star');return}
  const key=Object.keys(D)[0],v=D[key];form();drawFace();$('form').scrollTop=top;$('form').querySelector(D.k?`[data-k="${D.k}"][data-v="${D.v}"]`:`[data-${key}="${v}"]`)?.focus()});
 $('form').addEventListener('pointerdown',e=>{if(e.target.dataset.r)mark()});
 $('form').addEventListener('input',e=>{if(e.target.dataset.r){draft.look[e.target.dataset.r]=+e.target.value;drawFace()}if(e.target.id==='nm')draft.name=e.target.value});
 $('age0').oninput=e=>{draft.age=+e.target.value;drawFace()};
 $('undo').onclick=()=>{if(hist.length){draft.look=JSON.parse(hist.pop());drawFace();form()}else toast('沒有可以復原的步驟')};
 $('rand').onclick=()=>{mark();const R=n=>Math.floor(Math.random()*n),L=draft.look;for(const k in ART.RANGE){const[a,b]=ART.RANGE[k];L[k]=+(a+(b-a)*(.15+Math.random()*.7)).toFixed(2)}Object.assign(L,{hs:R(8),hair:R(6),skin:R(6),et:R(4),eye:R(4),mt:R(4),cl:R(6),mark:R(3)});drawFace();form()};
-{let g=null;const sv=$('fsvg'),MAP={face:[['fw',.004,1]],cheek:[['ck',.012,1]],eyes:[['ed',.007,1],['ey',.03,0]],nose:[['ns',.012,1],['ny',.04,0]],mouth:[['mw',.012,1],['my',.04,0]],ear:[['ear',.012,1]]};
+{let g=null;const sv=$('fsvg'),MAP={face:[['fw',.004,1]],cheek:[['ck',.012,1],['fw',.005,1]],eyes:[['ed',.007,1],['ey',.03,0]],nose:[['ns',.012,1],['ny',.04,0]],mouth:[['mw',.012,1],['my',.04,0]],ear:[['ear',.012,1]]};
  sv.addEventListener('pointerdown',e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(!MAP[f]||draft.age>=12||draft.step)return;mark();const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,k=Math.max(vb.width/r.width,vb.height/r.height);g={f,x:e.clientX,y:e.clientY,k,side:e.clientX<r.left+r.width/2?-1:1,o:{...draft.look}};sv.setPointerCapture(e.pointerId)});
  sv.addEventListener('pointermove',e=>{if(!g)return;const dx=(e.clientX-g.x)*g.k*g.side,dy=(e.clientY-g.y)*g.k;for(const[p,s,h]of MAP[g.f]){const[a,b]=ART.RANGE[p];draft.look[p]=G.clamp(g.o[p]+(h?dx:dy)*s,a,b);const i=$('r-'+p);if(i)i.value=draft.look[p]}drawFace()});
  for(const x of['pointerup','pointercancel'])sv.addEventListener(x,()=>g=null)}
